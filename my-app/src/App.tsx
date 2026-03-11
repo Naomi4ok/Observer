@@ -1,35 +1,44 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
+import { useState } from 'react';
+import './App.css';
+import { useMonitorData } from './hooks/useMonitorData';
+import Header from './components/Header';
+import Dashboard from './components/Dashboard';
+import ActivityTimeline from './components/ActivityTimeline';
+
+type Tab = 'dashboard' | 'timeline';
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [tab, setTab] = useState<Tab>('dashboard');
+  const { users, allEntries, isLive } = useMonitorData();
 
   return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
+    <div className="app">
+      <Header isLive={isLive} />
+
+      <nav className="tab-nav">
+        <button
+          className={`tab-btn ${tab === 'dashboard' ? 'tab-btn--active' : ''}`}
+          onClick={() => setTab('dashboard')}
+        >
+          Дашборд
         </button>
-        <p>
-          Edit <code>src/App.tsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
-  )
+        <button
+          className={`tab-btn ${tab === 'timeline' ? 'tab-btn--active' : ''}`}
+          onClick={() => setTab('timeline')}
+        >
+          Лента событий
+        </button>
+      </nav>
+
+      <main className="main-content">
+        {tab === 'dashboard' ? (
+          <Dashboard users={users} allEntries={allEntries} />
+        ) : (
+          <ActivityTimeline entries={allEntries} users={users} />
+        )}
+      </main>
+    </div>
+  );
 }
 
-export default App
+export default App;
